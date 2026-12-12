@@ -165,10 +165,8 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
 .sug-empty{padding:14px;text-align:center;color:var(--text-3);font-size:13px}
 
 .tags{
-  display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px;
-  scrollbar-width:none;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 2px 12px;margin-bottom:8px;
 }
-.tags::-webkit-scrollbar{display:none}
 .tags button{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
   padding:9px 16px;border-radius:var(--r-pill);cursor:pointer;
@@ -258,6 +256,8 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
   .game{font-size:11px;padding:3px 8px}
   .actions{grid-template-columns:1fr;gap:6px}
   .btn{padding:9px 6px;font-size:12px}
+  .tags{gap:6px}
+  .tags button{padding:8px 12px;font-size:12px;gap:6px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -551,7 +551,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let cat = 'Tất Cả';
 let currentPage = 1;
 const ITEMS_PER_PAGE = 20;
-const cats = ['Tất Cả', 'Blox Fruits', 'Attack On Titan Revolution', 'King Legacy', 'Tất Cả Script Game Câu Cá', '99 Nights In The Forest', 'Throw Food For Animals'];
+const cats = ['Tất Cả', 'Blox Fruits', 'Attack On Titan Revolution', 'King Legacy', 'Fisch', 'Heavyweight Fishing', '99 Nights In The Forest', 'Throw Food For Animals'];
 
 /* ============ Image loading ============ */
 function bindImg(img){
