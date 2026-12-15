@@ -99,6 +99,21 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
 .tags button.on{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
 .tags .dot{width:8px;height:8px;border-radius:50%}
 
+/* Tab Blox Fruits + mũi tên + tab con */
+.tab-group{display:inline-flex;flex:0 0 auto}
+.tags .tab-main{border-top-right-radius:0;border-bottom-right-radius:0;border-right-width:0}
+.tags .tab-caret{padding:9px 12px;gap:0;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid rgba(255,255,255,.14)}
+.tags .tab-caret.on{border-left-color:rgba(42,28,0,.25)}
+.tab-caret svg{transition:transform .2s}
+.tab-caret[aria-expanded="true"] svg{transform:rotate(180deg)}
+.subtags{display:none;justify-content:center;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.subtags.show{display:flex;animation:fadeDown .2s ease-out}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.subtags button{cursor:pointer;padding:7px 15px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;color:var(--text-2);background:var(--glass);border:1px solid var(--line);transition:background .2s,color .2s,border-color .2s,transform .15s}
+.subtags button:hover{background:var(--glass-2);color:var(--text)}
+.subtags button:active{transform:scale(.96)}
+.subtags button.on{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+
 .result-info{margin:0 2px 14px;color:var(--text-3);font-size:13px}
 
 /* Cards */
@@ -213,6 +228,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
   </div>
 
   <div class="tags" id="tags"></div>
+  <div class="subtags" id="subtags"></div>
   <p class="result-info" id="resultInfo"></p>
   <div class="grid" id="list"></div>
   <div class="pagination" id="pagination"></div>
@@ -453,6 +469,16 @@ const dotColors = ['#ffc533', '#ff5fa2', '#7c6cff', '#3ddc97', '#38bdf8', '#ff7a
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cat = 'Tất Cả';
+let sub = '', subOpen = false;
+const SUBS = [
+  { k: 'kaitun', label: 'Kaitun',      test: h => h.includes('kaitun') },
+  { k: 'bounty', label: 'Farm Bounty', test: h => h.includes('farm bounty') }
+];
+function subMatch(s){
+  if (cat !== 'Blox Fruits' || !subOpen || !sub) return true;
+  const t = SUBS.find(x => x.k === sub);
+  return !t || t.test(s.hub.toLowerCase());
+}
 let currentPage = 1;
 const ITEMS_PER_PAGE = 20;
 const cats = ['Tất Cả', 'Blox Fruits', 'Attack On Titan Revolution', 'King Legacy', 'Fisch', 'Heavyweight Fishing', '99 Nights In The Forest', 'Throw Food For Animals'];
@@ -490,7 +516,7 @@ const hasSub = s => s.subLink && s.subLink.trim() && s.subLink.trim() !== s.link
 function render(){
   const q = $('q').value.trim().toLowerCase();
   const filtered = SCRIPTS.filter(s =>
-    (cat === 'Tất Cả' || s.c === cat) &&
+    (cat === 'Tất Cả' || s.c === cat) && subMatch(s) &&
     (!q || s.hub.toLowerCase().includes(q) || s.game.toLowerCase().includes(q))
   );
 
@@ -499,10 +525,24 @@ function render(){
   const start = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginated = filtered.slice(start, start + ITEMS_PER_PAGE);
 
-  $('tags').innerHTML = cats.map((c, i) => `
-    <button class="${c === cat ? 'on' : ''}" onclick="changeCat('${c}')">
-      <span class="dot" style="background:${dotColors[i % dotColors.length]}"></span>${esc(c)}
-    </button>`).join('');
+  $('tags').innerHTML = cats.map((c, i) => {
+    const on = c === cat ? 'on' : '';
+    const dot = `<span class="dot" style="background:${dotColors[i % dotColors.length]}"></span>`;
+    if (c === 'Blox Fruits') {
+      const open = subOpen && cat === c;
+      return `<span class="tab-group">
+        <button class="tab-main ${on}" onclick="changeCat('${c}')">${dot}${esc(c)}</button>
+        <button class="tab-caret ${on}" onclick="toggleSub()" aria-label="Hiện tab con Kaitun và Farm Bounty" aria-expanded="${open}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </span>`;
+    }
+    return `<button class="${on}" onclick="changeCat('${c}')">${dot}${esc(c)}</button>`;
+  }).join('');
+
+  const showSub = subOpen && cat === 'Blox Fruits';
+  $('subtags').classList.toggle('show', showSub);
+  $('subtags').innerHTML = showSub
+    ? SUBS.map(x => `<button class="${sub === x.k ? 'on' : ''}" onclick="pickSub('${x.k}')">${x.label}</button>`).join('')
+    : '';
 
   $('resultInfo').textContent = filtered.length ? `${filtered.length} script` : '';
 
@@ -545,7 +585,13 @@ function render(){
   $('pagination').innerHTML = pb;
 }
 
-function changeCat(c){ cat = c; currentPage = 1; render(); hideSuggestions(); }
+function changeCat(c){ cat = c; sub = ''; if (c !== 'Blox Fruits') subOpen = false; currentPage = 1; render(); hideSuggestions(); }
+function toggleSub(){
+  if (cat === 'Blox Fruits' && subOpen) { subOpen = false; sub = ''; }
+  else { cat = 'Blox Fruits'; subOpen = true; sub = ''; }
+  currentPage = 1; render(); hideSuggestions();
+}
+function pickSub(k){ sub = (sub === k) ? '' : k; currentPage = 1; render(); }
 function changePage(p){ currentPage = p; render(); window.scrollTo({ top: 300, behavior: 'smooth' }); }
 
 /* ============ Suggestions ============ */
