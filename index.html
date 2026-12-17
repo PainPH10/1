@@ -153,6 +153,19 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
 .pagination button.active{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
 .pagination button:disabled{opacity:.35;cursor:not-allowed}
 
+/* Popup thông báo */
+button.btn{border:0;cursor:pointer;font-family:inherit}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,20,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.show{display:flex;animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{position:relative;width:100%;max-width:340px;padding:28px 22px 22px;text-align:center;background:rgba(21,26,53,.97);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.modal-icon{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--amber-ink);background:var(--amber);box-shadow:0 6px 18px rgba(255,197,51,.35)}
+.modal-box p{margin:0 0 20px;font-size:15px;line-height:1.6;font-weight:600;color:var(--text)}
+.modal-box .btn{width:100%;padding:13px;font-size:15px}
+.modal-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;border-radius:50%;cursor:pointer;font-size:20px;line-height:1;color:var(--text-2);background:transparent}
+.modal-x:hover{background:var(--glass-2);color:var(--text)}
+
 @media (max-width:560px){
   .top{padding-top:36px}
   .support{width:70px;top:10px;right:10px}
@@ -233,6 +246,16 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 0}
   <div class="grid" id="list"></div>
   <div class="pagination" id="pagination"></div>
 </main>
+
+<!-- Popup thông báo khi bấm Link chính -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalMsg">
+  <div class="modal-box">
+    <button class="modal-x" type="button" onclick="closeNotice()" aria-label="Đóng">&times;</button>
+    <div class="modal-icon">!</div>
+    <p id="modalMsg">Nếu link chính không được, đổi qua link phụ dùm mình nhé</p>
+    <a id="modalGo" class="btn btn-main" href="#" target="_blank" rel="noopener" onclick="closeNotice()">Lấy</a>
+  </div>
+</div>
 
 <script>
 /* ============ Audio ============ */
@@ -562,7 +585,7 @@ function render(){
         <h3 class="hub">${esc(s.hub)}</h3>
         ${s.game ? `<span class="game">${esc(s.game)}</span>` : ''}
         <div class="actions${hasSub(s) ? '' : ' single'}">
-          <a class="btn btn-main" href="${s.link}" target="_blank" rel="noopener">Link chính</a>
+          <button type="button" class="btn btn-main" onclick="openNotice(${s.id})">Link chính</button>
           ${hasSub(s) ? `<a class="btn btn-sub" href="${s.subLink}" target="_blank" rel="noopener">Link phụ</a>` : ''}
         </div>
       </div>
@@ -572,7 +595,7 @@ function render(){
   document.querySelectorAll('.thumb img[data-src]').forEach(img => imgObserver.observe(img));
   primeFirstImages(4);
 
-  /* Phân trang cửa sổ trượt: trang 1 → 1-5, trang 2 → 1-6, trang 3 → 2-7... */
+  /* Phân trang cửa sổ trượt */
   let pb = '';
   if (totalPages > 1) {
     const endP = Math.min(totalPages, currentPage + 4);
@@ -670,6 +693,22 @@ $('go').addEventListener('click', () => {
   currentPage = 1; render(); hideSuggestions();
 });
 document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) hideSuggestions(); });
+
+/* ============ Popup thông báo ============ */
+const modal = $('modal');
+function openNotice(id){
+  const s = SCRIPTS.find(x => x.id === id);
+  if (!s) return;
+  $('modalGo').href = s.link.trim();
+  $('modalMsg').textContent = hasSub(s)
+    ? 'Nếu link chính không được, đổi qua link phụ dùm mình nhé'
+    : 'Bấm "Lấy" để chuyển sang trang nhận script nhé';
+  modal.classList.add('show');
+  $('modalGo').focus();
+}
+function closeNotice(){ modal.classList.remove('show'); }
+modal.addEventListener('click', e => { if (e.target === modal) closeNotice(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotice(); });
 
 render();
 </script>
