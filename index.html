@@ -368,62 +368,6 @@ button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit
 }
 .cats button.on .dot{background:var(--border) !important}
 
-/* Blox Fruits tab-group */
-.cats .tab-group{
-  display:flex;
-  align-items:stretch;
-  width:100%;
-  min-height:44px;
-  background:var(--surface-2);
-  border:2px solid var(--border);
-  box-shadow:var(--shadow-sm);
-  border-radius:6px;
-  overflow:hidden;
-  transition:all .12s;
-}
-.cats .tab-group:hover{
-  transform:translate(-1px,-1px);
-  box-shadow:3px 3px 0 var(--border);
-}
-.cats .tab-group:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--border)}
-.cats .tab-group.on{
-  background:var(--lime);
-  color:var(--border);
-  font-weight:800;
-}
-.cats .tab-group .tab-main{
-  flex:1;min-width:0;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  border:0;box-shadow:none;background:transparent;
-  border-radius:0;
-  padding:9px 6px 9px 10px;
-  font-family:var(--display);
-  font-size:12.5px;font-weight:600;
-  color:inherit;
-  text-align:center;
-  white-space:nowrap;
-}
-.cats .tab-group.on .tab-main{font-weight:800}
-.cats .tab-group .tab-main:hover{
-  transform:none;box-shadow:none;background:rgba(255,255,255,.06);
-}
-.cats .tab-group.on .tab-main:hover{background:rgba(0,0,0,.06)}
-.cats .tab-group .tab-caret{
-  flex:0 0 auto;
-  display:grid;place-items:center;
-  padding:0 10px;
-  border:0;box-shadow:none;background:transparent;
-  border-radius:0;
-  border-left:2px solid var(--border);
-  color:inherit;
-}
-.cats .tab-group .tab-caret:hover{
-  transform:none;box-shadow:none;background:rgba(255,255,255,.08);
-}
-.cats .tab-group.on .tab-caret:hover{background:rgba(0,0,0,.08)}
-.tab-caret svg{transition:transform .25s;display:block}
-.tab-caret[aria-expanded="true"] svg{transform:rotate(180deg)}
-
 /* Subcats */
 .subcats{
   display:none;
@@ -453,32 +397,19 @@ button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit
 }
 @keyframes fadeDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
-/* Mobile tabs: 2 cột, rõ ràng */
+/* Mobile tabs: 2 cột */
 @media (max-width:900px){
   .cats{
     grid-template-columns:repeat(2, minmax(0, 1fr));
     gap:8px;
   }
-  .cats > button,
-  .cats .tab-group{
-    min-height:46px;
-  }
   .cats > button{
+    min-height:46px;
     white-space:normal;
     line-height:1.25;
     padding:8px 8px;
     font-size:11.5px;
     gap:6px;
-  }
-  .cats .tab-group .tab-main{
-    white-space:normal;
-    line-height:1.25;
-    padding:8px 4px 8px 8px;
-    font-size:11.5px;
-    gap:6px;
-  }
-  .cats .tab-group .tab-caret{
-    padding:0 8px;
   }
   .subcats{
     gap:6px;
@@ -936,7 +867,7 @@ button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit
       <div class="suggestions" id="suggestions" role="listbox" aria-label="Gợi ý tìm kiếm"></div>
     </div>
 
-    <!-- TABS ĐÃ DỜI XUỐNG DƯỚI SEARCH -->
+    <!-- TABS DƯỚI SEARCH -->
     <nav class="cats" id="tags" aria-label="Danh mục script"></nav>
     <div class="subcats" id="subtags"></div>
 
@@ -1274,13 +1205,6 @@ function render(){
   $('tags').innerHTML = cats.map((c, i) => {
     const on = c === cat ? 'on' : '';
     const dot = `<span class="dot" style="background:${dotColors[i % dotColors.length]}"></span>`;
-    if (c === 'Blox Fruits') {
-      const open = subOpen && cat === c;
-      return `<div class="tab-group ${on}">
-        <button class="tab-main ${on}" onclick="changeCat('${c}')">${dot}${esc(c)}</button>
-        <button class="tab-caret ${on}" onclick="toggleSub()" aria-label="Hiện tab con Kaitun và Farm Bounty" aria-expanded="${open}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      </div>`;
-    }
     return `<button class="${on}" onclick="changeCat('${c}')">${dot}${esc(c)}</button>`;
   }).join('');
 
@@ -1334,11 +1258,24 @@ function render(){
   $('pagination').innerHTML = pb;
 }
 
-function changeCat(c){ cat = c; sub = ''; if (c !== 'Blox Fruits') subOpen = false; currentPage = 1; render(); hideSuggestions(); }
-function toggleSub(){
-  if (cat === 'Blox Fruits' && subOpen) { subOpen = false; sub = ''; }
-  else { cat = 'Blox Fruits'; subOpen = true; sub = ''; }
-  currentPage = 1; render(); hideSuggestions();
+function changeCat(c){
+  if (c === 'Blox Fruits') {
+    if (cat === 'Blox Fruits') {
+      subOpen = !subOpen;
+      if (!subOpen) sub = '';
+    } else {
+      cat = 'Blox Fruits';
+      subOpen = true;
+      sub = '';
+    }
+  } else {
+    cat = c;
+    sub = '';
+    subOpen = false;
+  }
+  currentPage = 1;
+  render();
+  hideSuggestions();
 }
 function pickSub(k){ sub = (sub === k) ? '' : k; currentPage = 1; render(); }
 function changePage(p){ currentPage = p; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -1375,6 +1312,7 @@ function pickSuggestion(idx){
   if (!it) return;
   inputEl.value = it.label;
   cat = 'Tất Cả'; currentPage = 1;
+  sub = ''; subOpen = false;
   render(); hideSuggestions(); inputEl.blur();
 }
 
@@ -1388,7 +1326,7 @@ function highlightSuggestion(i){
 
 let renderTimeout;
 inputEl.addEventListener('input', () => {
-  if (inputEl.value.trim() !== '') cat = 'Tất Cả';
+  if (inputEl.value.trim() !== '') { cat = 'Tất Cả'; sub = ''; subOpen = false; }
   currentPage = 1;
   clearTimeout(renderTimeout);
   renderTimeout = setTimeout(render, 150);
@@ -1397,7 +1335,7 @@ inputEl.addEventListener('input', () => {
 
 inputEl.addEventListener('keydown', e => {
   if (!sugBox.classList.contains('show')) {
-    if (e.key === 'Enter' && inputEl.value.trim() !== '') { cat = 'Tất Cả'; currentPage = 1; render(); }
+    if (e.key === 'Enter' && inputEl.value.trim() !== '') { cat = 'Tất Cả'; sub = ''; subOpen = false; currentPage = 1; render(); }
     return;
   }
   if (e.key === 'ArrowDown') { e.preventDefault(); highlightSuggestion(sugActiveIdx + 1); }
@@ -1405,12 +1343,12 @@ inputEl.addEventListener('keydown', e => {
   else if (e.key === 'Enter') {
     e.preventDefault();
     if (sugActiveIdx >= 0) pickSuggestion(sugActiveIdx);
-    else { if (inputEl.value.trim() !== '') { cat = 'Tất Cả'; currentPage = 1; render(); } hideSuggestions(); }
+    else { if (inputEl.value.trim() !== '') { cat = 'Tất Cả'; sub = ''; subOpen = false; currentPage = 1; render(); } hideSuggestions(); }
   } else if (e.key === 'Escape') hideSuggestions();
 });
 
 $('go').addEventListener('click', () => {
-  if (inputEl.value.trim() !== '') cat = 'Tất Cả';
+  if (inputEl.value.trim() !== '') { cat = 'Tất Cả'; sub = ''; subOpen = false; }
   currentPage = 1; render(); hideSuggestions();
 });
 document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) hideSuggestions(); });
