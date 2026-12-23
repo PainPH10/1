@@ -371,7 +371,7 @@ button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit
 /* Subcats */
 .subcats{
   display:none;
-  grid-template-columns:repeat(3, minmax(0, 1fr));
+  grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));
   gap:8px;
   padding:0;
 }
@@ -412,6 +412,7 @@ button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit
     gap:6px;
   }
   .subcats{
+    grid-template-columns:repeat(auto-fit, minmax(100px, 1fr));
     gap:6px;
   }
   .subcats button{
@@ -1151,9 +1152,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let cat = 'Tất Cả';
 let sub = '', subOpen = false;
 const SUBS = [
-  { k: 'kaitun', label: 'Kaitun',      test: h => h.includes('kaitun') },
-  { k: 'bounty', label: 'Farm Bounty', test: h => h.includes('farm bounty') },
-  { k: 'nhattrai', label: 'Nhặt Trái',  test: h => h.normalize('NFC').includes('nhặt trái') }
+  { k: 'kaitun',   label: 'Kaitun',          test: h => h.includes('kaitun') },
+  { k: 'bounty',   label: 'Farm Bounty',     test: h => h.includes('farm bounty') },
+  { k: 'nhattrai', label: 'Nhặt Trái',       test: h => h.normalize('NFC').includes('nhặt trái') },
+  { k: 'fullmenu', label: 'Full Menu',       test: h => h.includes('menu') },
+  { k: 'hopboss',  label: 'Hop Server Boss', test: h => h.includes('hop boss') }
 ];
 function subMatch(s){
   if (cat !== 'Blox Fruits' || !subOpen || !sub) return true;
