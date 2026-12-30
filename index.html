@@ -1155,9 +1155,6 @@ const SCRIPTS = [
 
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
 shuffle(SCRIPTS);
-SCRIPTS.forEach(s => {
-  if (s.subLink && s.subLink.trim()) [s.link, s.subLink] = [s.subLink, s.link];
-});
 
 const dotColors = ['#d4ff00', '#ff5a36', '#38bdf8', '#ffcc00', '#a78bfa', '#4ade80'];
 const $ = id => document.getElementById(id);
